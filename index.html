@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <meta name="referrer" content="no-referrer">
+  <title>DNISeguro — Recorta, Enmascara y Protege Copias de DNI</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>DNISeguro</h1>
+          <p class="subtitle">Recorta, censura y sella copias de tu DNI sin salir del navegador</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="privacy-pill" title="Política CSP estricta: connect-src 'none'. Ningún dato sale de tu dispositivo.">
+          <span class="dot"></span>
+          <span>100% Local · Sin servidor · EXIF eliminado</span>
+        </div>
+        <button type="button" id="btn-guide" class="btn btn-ghost btn-sm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          Guía legal
+        </button>
+        <button type="button" id="btn-wipe" class="btn btn-danger-outline btn-sm" disabled title="Elimina las imágenes y máscaras de la memoria del navegador">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          Limpiar memoria
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left / Center Canvas Stage -->
+    <section class="stage-column">
+      <div class="stage-toolbar">
+        <div class="side-tabs" role="tablist" aria-label="Caras del documento">
+          <button type="button" class="side-tab active" data-side="front" role="tab" aria-selected="true">
+            <span>Anverso (Frontal)</span>
+            <span class="tab-badge" id="badge-front">Vacío</span>
+          </button>
+          <button type="button" class="side-tab" data-side="back" role="tab" aria-selected="false">
+            <span>Reverso (Trasero)</span>
+            <span class="tab-badge" id="badge-back">Opcional</span>
+          </button>
+        </div>
+
+        <div class="stage-quick-actions" id="stage-actions" hidden>
+          <button type="button" id="btn-rotate-left" class="icon-btn" title="Girar 90° izquierda">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button type="button" id="btn-rotate-right" class="icon-btn" title="Girar 90° derecha">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          </button>
+          <button type="button" id="btn-crop" class="btn btn-ghost btn-xs" title="Recortar documento (proporción DNI o libre)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+            Recortar
+          </button>
+          <div class="divider-v"></div>
+          <button type="button" id="btn-compare" class="btn btn-ghost btn-xs" title="Mantén pulsado para ver el original sin protección">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            Ver original
+          </button>
+          <button type="button" id="btn-replace-image" class="btn btn-ghost btn-xs">
+            Cambiar imagen
+          </button>
+        </div>
+      </div>
+
+      <!-- Canvas / Dropzone Area -->
+      <div class="canvas-stage" id="dropzone">
+        <!-- Empty state -->
+        <div class="empty-state" id="empty-state">
+          <div class="upload-icon" aria-hidden="true">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2"/>
+              <circle cx="8" cy="12" r="2"/>
+              <path d="M14 10h4"/>
+              <path d="M14 14h4"/>
+            </svg>
+          </div>
+          <h2 id="empty-title">Sube el anverso de tu DNI</h2>
+          <p class="empty-desc">
+            Arrastra una imagen aquí, pégala con <kbd>Ctrl+V</kbd> o selecciónala desde tu dispositivo.<br>
+            El archivo <strong>nunca sale de tu navegador</strong>.
+          </p>
+          <div class="empty-actions">
+            <button type="button" id="btn-select-file" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Seleccionar imagen
+            </button>
+            <button type="button" id="btn-camera" class="btn btn-secondary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              Usar cámara
+            </button>
+            <button type="button" id="btn-demo" class="btn btn-ghost">
+              Probar con DNI de ejemplo
+            </button>
+          </div>
+          <p class="empty-formats">Formatos soportados: JPG, PNG, WebP · Se eliminan automáticamente los metadatos EXIF y GPS</p>
+        </div>
+
+        <!-- Active Canvas Container -->
+        <div class="canvas-wrapper" id="canvas-wrapper" hidden>
+          <canvas id="editor-canvas"></canvas>
+          <div class="canvas-hint" id="canvas-hint">
+            Arrastra sobre el documento para tapar datos sensibles (firma, nº soporte, foto...)
+          </div>
+        </div>
+
+        <input type="file" id="file-input" accept="image/*" hidden>
+        <input type="file" id="camera-input" accept="image/*" capture="environment" hidden>
+      </div>
+
+      <!-- Redaction Toolbar below canvas -->
+      <div class="redaction-bar" id="redaction-bar" hidden>
+        <div class="redaction-group">
+          <span class="group-label">Herramienta de censura:</span>
+          <div class="segmented" role="group" aria-label="Modo de interacción">
+            <button type="button" class="seg-btn active" data-tool="draw" title="Dibuja rectángulos para ocultar datos">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+              Tapar zona
+            </button>
+            <button type="button" class="seg-btn" data-tool="delete" title="Haz clic sobre una caja para borrarla">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+              Borrar zona
+            </button>
+          </div>
+        </div>
+
+        <div class="redaction-group">
+          <span class="group-label">Estilo:</span>
+          <div class="segmented" role="group" aria-label="Estilo de censura">
+            <button type="button" class="seg-btn active" data-mask-style="solid" title="Bloque negro sólido (más seguro e irreversible)">Sólido</button>
+            <button type="button" class="seg-btn" data-mask-style="pixelate" title="Mosaico pixelado">Pixelado</button>
+            <button type="button" class="seg-btn" data-mask-style="blur" title="Desenfoque">Desenfoque</button>
+          </div>
+        </div>
+
+        <div class="redaction-group redaction-actions">
+          <span class="mask-counter" id="mask-counter">0 zonas ocultas</span>
+          <button type="button" id="btn-undo-mask" class="btn btn-ghost btn-xs" disabled title="Deshacer última censura (Ctrl+Z)">
+            Deshacer
+          </button>
+          <button type="button" id="btn-clear-masks" class="btn btn-ghost btn-xs" disabled>
+            Limpiar zonas
+          </button>
+        </div>
+      </div>
+
+      <!-- Crop Toolbar (shown while cropping) -->
+      <div class="crop-bar" id="crop-bar" hidden>
+        <div class="redaction-group">
+          <span class="group-label">Proporción de recorte:</span>
+          <div class="segmented" role="group" aria-label="Proporción de recorte">
+            <button type="button" class="seg-btn active" data-crop-ratio="dni" title="Proporción oficial de DNI / tarjeta ID-1 (85,6 × 54 mm)">DNI (85×54)</button>
+            <button type="button" class="seg-btn" data-crop-ratio="free" title="Recorte libre sin proporción fija">Libre</button>
+          </div>
+        </div>
+
+        <div class="redaction-group crop-actions">
+          <button type="button" id="btn-crop-reset" class="btn btn-ghost btn-xs" hidden>
+            Restablecer original
+          </button>
+          <button type="button" id="btn-crop-cancel" class="btn btn-secondary btn-xs">
+            Cancelar
+          </button>
+          <button type="button" id="btn-crop-apply" class="btn btn-primary btn-xs">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Aplicar recorte
+          </button>
+        </div>
+      </div>
+
+      <!-- Checklist bar for legal validity -->
+      <div class="legal-banner">
+        <div class="legal-banner-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="legal-banner-text">
+          <strong>Para que siga siendo válida legalmente (Policía Nacional / AEPD):</strong>
+          mantén legibles tu <em>nombre, apellidos y número de DNI</em>; activa <em>Blanco y Negro</em>, añade una <em>marca de agua con el motivo concreto</em> y oculta datos innecesarios como tu <em>firma manuscrita</em> o el <em>código CAN / soporte</em>.
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Controls Sidebar -->
+    <aside class="controls-column">
+      <!-- 1. Marca de agua -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>1. Marca de agua</h2>
+          <label class="switch">
+            <input type="checkbox" id="opt-watermark-enabled" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="panel-body" id="watermark-controls">
+          <div class="field">
+            <label for="watermark-purpose">Motivo / Destinatario</label>
+            <input type="text" id="watermark-purpose" placeholder="Ej. Alquiler piso Calle Mayor / Hotel Sol" value="VERIFICACIÓN DE IDENTIDAD" maxlength="80">
+            <div class="chips" id="purpose-chips">
+              <button type="button" class="chip" data-purpose="ALQUILER DE VIVIENDA">Alquiler</button>
+              <button type="button" class="chip" data-purpose="RESERVA DE HOTEL">Hotel</button>
+              <button type="button" class="chip" data-purpose="CONTRATO DE SUMINISTROS">Luz / Telefonía</button>
+              <button type="button" class="chip" data-purpose="TRÁMITE BANCARIO">Banco</button>
+              <button type="button" class="chip" data-purpose="RECOGIDA DE PAQUETERÍA">Paquetería</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-row">
+              <label for="watermark-prefix">Prefijo legal</label>
+              <label class="inline-check">
+                <input type="checkbox" id="opt-include-date" checked>
+                <span>Incluir fecha de hoy</span>
+              </label>
+            </div>
+            <input type="text" id="watermark-prefix" value="COPIA SOLO PARA:" maxlength="40">
+            <p class="preview-line">Vista previa: <code id="watermark-preview-text"></code></p>
+          </div>
+
+          <div class="field">
+            <label>Distribución</label>
+            <div class="segmented full" role="group" aria-label="Distribución de marca de agua">
+              <button type="button" class="seg-btn active" data-wm-layout="tile">Mosaico (Rec.)</button>
+              <button type="button" class="seg-btn" data-wm-layout="single">Central</button>
+              <button type="button" class="seg-btn" data-wm-layout="cross">Doble cruz</button>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <div class="field-row">
+                <label for="opt-opacity">Opacidad</label>
+                <span class="val-badge" id="val-opacity">34%</span>
+              </div>
+              <input type="range" id="opt-opacity" min="10" max="75" value="34">
+            </div>
+
+            <div class="field">
+              <div class="field-row">
+                <label for="opt-fontsize">Tamaño</label>
+                <span class="val-badge" id="val-fontsize">26</span>
+              </div>
+              <input type="range" id="opt-fontsize" min="14" max="54" value="26">
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <div class="field-row">
+                <label for="opt-angle">Ángulo</label>
+                <span class="val-badge" id="val-angle">-28°</span>
+              </div>
+              <input type="range" id="opt-angle" min="-60" max="60" value="-28">
+            </div>
+
+            <div class="field" id="density-field">
+              <div class="field-row">
+                <label for="opt-density">Densidad</label>
+                <span class="val-badge" id="val-density">Media</span>
+              </div>
+              <input type="range" id="opt-density" min="1" max="3" step="1" value="2">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Color del texto</label>
+            <div class="color-swatches" id="wm-colors">
+              <button type="button" class="swatch active" data-color="#111827" style="--swatch:#111827" title="Negro grafito"></button>
+              <button type="button" class="swatch" data-color="#991b1b" style="--swatch:#991b1b" title="Rojo sello"></button>
+              <button type="button" class="swatch" data-color="#1d4ed8" style="--swatch:#1d4ed8" title="Azul oficial"></button>
+              <button type="button" class="swatch swatch-light" data-color="#ffffff" style="--swatch:#ffffff" title="Blanco con contorno"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Protección visual -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>2. Protección visual</h2>
+        </div>
+        <div class="panel-body">
+          <label class="toggle-row">
+            <div>
+              <span class="toggle-title">Escala de grises (Blanco y Negro)</span>
+              <span class="toggle-desc">Recomendado por la Policía para evidenciar que es una copia</span>
+            </div>
+            <span class="switch">
+              <input type="checkbox" id="opt-grayscale" checked>
+              <span class="slider"></span>
+            </span>
+          </label>
+
+          <label class="toggle-row">
+            <div>
+              <span class="toggle-title">Borde de seguridad "COPIA PROTEGIDA"</span>
+              <span class="toggle-desc">Añade un pie con fecha y motivo fuera del documento</span>
+            </div>
+            <span class="switch">
+              <input type="checkbox" id="opt-footer-strip" checked>
+              <span class="slider"></span>
+            </span>
+          </label>
+
+          <div class="field">
+            <div class="field-row">
+              <label for="opt-contrast">Contraste / Legibilidad</label>
+              <span class="val-badge" id="val-contrast">105%</span>
+            </div>
+            <input type="range" id="opt-contrast" min="80" max="140" value="105">
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Exportación segura -->
+      <div class="panel panel-export">
+        <div class="panel-header">
+          <h2>3. Descargar copia protegida</h2>
+        </div>
+        <div class="panel-body">
+          <div class="export-meta" id="export-status">
+            Sube al menos una cara del DNI para habilitar la descarga.
+          </div>
+
+          <div class="export-buttons">
+            <button type="button" id="btn-export-pdf" class="btn btn-primary full-width" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+              Descargar PDF protegido (A4)
+            </button>
+
+            <div class="export-row">
+              <button type="button" id="btn-export-jpg" class="btn btn-secondary" disabled>
+                Descargar JPG
+              </button>
+              <button type="button" id="btn-export-png" class="btn btn-secondary" disabled>
+                Descargar PNG
+              </button>
+            </div>
+
+            <label class="inline-check export-combine-option" id="combine-option" hidden>
+              <input type="checkbox" id="opt-combine-both" checked>
+              <span>Unir anverso y reverso en una sola imagen (JPG/PNG)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Legal & Security Guide Modal -->
+  <dialog id="guide-modal" class="modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Guía legal y de seguridad para compartir tu DNI</h2>
+        <button type="button" class="icon-btn" id="btn-close-guide" aria-label="Cerrar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="guide-section">
+          <h3>¿Sigue siendo legal una copia con marca de agua?</h3>
+          <p>
+            <strong>Sí.</strong> Tanto la <strong>Agencia Española de Protección de Datos (AEPD)</strong> como la <strong>Policía Nacional</strong> recomiendan proteger las copias del DNI mediante marca de agua, blanco y negro y ocultación de datos no necesarios (principio de minimización de datos del RGPD, art. 5.1.c), siempre que los datos estrictamente necesarios para el trámite permanezcan legibles.
+          </p>
+        </div>
+
+        <div class="guide-grid">
+          <div class="guide-card ok">
+            <h4>Qué mantener visible</h4>
+            <ul>
+              <li>Nombre y apellidos completos</li>
+              <li>Número de DNI y letra</li>
+              <li>Fecha de validez (si el trámite requiere comprobar vigencia)</li>
+            </ul>
+          </div>
+          <div class="guide-card hide">
+            <h4>Qué puedes ocultar según el trámite</h4>
+            <ul>
+              <li><strong>Firma manuscrita</strong> (muy usada en suplantaciones)</li>
+              <li><strong>Código CAN</strong> y <strong>nº de soporte (IDESP)</strong></li>
+              <li><strong>Fotografía</strong> (si no es necesaria para identificarte)</li>
+              <li><strong>Domicilio y nombre de padres</strong> (reverso)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="guide-section security-box">
+          <h3>Garantía técnica de privacidad</h3>
+          <ul>
+            <li><strong>Cero servidores:</strong> todo el procesamiento se realiza en memoria local mediante HTML5 Canvas.</li>
+            <li><strong>Bloqueo de red (CSP):</strong> la página incluye <code>connect-src 'none'</code>, impidiendo cualquier envío de datos por red desde el navegador.</li>
+            <li><strong>Limpieza de metadatos:</strong> al exportar, la imagen se renderiza desde cero, eliminando ubicación GPS, modelo de cámara y fecha original (EXIF).</li>
+            <li><strong>Censura irreversible:</strong> el modo <em>Sólido</em> sobreescribe los píxeles originales en la imagen descargada, haciendo imposible recuperar lo oculto.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="btn-ok-guide">Entendido</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
