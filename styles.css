@@ -62,7 +62,7 @@ button, input {
 .header-inner {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 12px 20px;
+  padding: 12px 68px 12px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -230,8 +230,11 @@ button, input {
 }
 
 .github-link {
-  width: 34px;
-  height: 34px;
+  position: absolute;
+  top: 14px;
+  right: 20px;
+  width: 36px;
+  height: 36px;
   text-decoration: none;
   color: var(--text-muted);
 }
@@ -991,7 +994,12 @@ input[type="range"] {
 
 @media (max-width: 600px) {
   .header-inner {
-    padding: 10px 14px;
+    padding: 10px 58px 10px 14px;
+  }
+
+  .github-link {
+    top: 12px;
+    right: 14px;
   }
 
   .workspace {
