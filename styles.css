@@ -1041,6 +1041,13 @@ input[type="range"] {
   flex-shrink: 0;
 }
 
+.star-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .btn-star {
   background: #0f172a;
   color: #ffffff;

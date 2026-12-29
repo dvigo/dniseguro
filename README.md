@@ -2,7 +2,15 @@
 
 **Recorta, censura y sella copias de tu DNI directamente en el navegador, sin subir ningún archivo a ningún servidor.**
 
-🌐 **Demo en vivo:** [https://dvigo.github.io/dniseguro/](https://dvigo.github.io/dniseguro/)
+[![Demo en vivo](https://img.shields.io/badge/Demo%20en%20vivo-dvigo.github.io%2Fdniseguro-1d4ed8?style=flat-square)](https://dvigo.github.io/dniseguro/)
+[![100% Local](https://img.shields.io/badge/Privacidad-100%25%20Local%20(CSP)-047857?style=flat-square)](#arquitectura-y-garant%C3%ADas-t%C3%A9cnicas)
+[![Licencia MIT](https://img.shields.io/badge/Licencia-MIT-0f172a?style=flat-square)](./LICENSE)
+[![Sin dependencias](https://img.shields.io/badge/Dependencias-0%20(Vanilla%20JS)-475569?style=flat-square)](#arquitectura-y-garant%C3%ADas-t%C3%A9cnicas)
+
+![Vista previa de DNISeguro protegiendo un DNI ficticio](assets/preview.png)
+
+> 🌐 **Úsalo ahora gratis y sin registro:** [https://dvigo.github.io/dniseguro/](https://dvigo.github.io/dniseguro/)  
+> ⭐ Si te resulta útil, **deja una estrella al repositorio** para ayudar a que más gente proteja sus copias de DNI.
 
 ---
 
@@ -51,9 +59,11 @@ El proyecto es deliberadamente sencillo para que cualquiera pueda revisar todo e
 
 ```text
 .
-├── index.html   # Estructura de la aplicación y cabecera CSP estricta
-├── styles.css   # Interfaz responsiva (sin fuentes ni recursos externos)
-└── app.js       # Motor Canvas (recorte, máscaras, marca de agua y generador PDF 1.4)
+├── index.html          # Estructura de la aplicación, SEO/Open Graph y cabecera CSP estricta
+├── styles.css          # Interfaz responsiva (sin fuentes ni recursos externos)
+├── app.js              # Motor Canvas (recorte, máscaras, marca de agua y generador PDF 1.4)
+├── favicon.svg         # Icono vectorial local
+└── assets/             # Captura de vista previa y tarjeta social Open Graph
 ```
 
 - **Sin paso de compilación:** HTML, CSS y JavaScript estándar.
@@ -75,3 +85,9 @@ Puedes usar la versión publicada en [dvigo.github.io/dniseguro](https://dvigo.g
    python3 -m http.server 8080
    ```
    y abre `http://localhost:8080`.
+
+---
+
+## Licencia
+
+Distribuido bajo licencia [MIT](./LICENSE). Si te ha resultado útil, compártelo o deja una ⭐ en GitHub.

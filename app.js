@@ -126,6 +126,7 @@
     combineOption: document.getElementById('combine-option'),
     optCombineBoth: document.getElementById('opt-combine-both'),
     exportStarCta: document.getElementById('export-star-cta'),
+    btnShare: document.getElementById('btn-share'),
 
     toast: document.getElementById('toast'),
   };
@@ -1927,6 +1928,34 @@
   dom.btnExportJpg.addEventListener('click', () => exportImage('jpg'));
   dom.btnExportPng.addEventListener('click', () => exportImage('png'));
   dom.btnWipe.addEventListener('click', wipeAllMemory);
+
+  if (dom.btnShare) {
+    dom.btnShare.addEventListener('click', async () => {
+      const shareData = {
+        title: 'DNISeguro — Protege las copias de tu DNI',
+        text: 'Herramienta 100 % local y gratuita para recortar, tapar datos y añadir marca de agua legal al DNI sin subirlo a ningún servidor:',
+        url: 'https://dvigo.github.io/dniseguro/',
+      };
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(shareData.url);
+          showToast('Enlace copiado al portapapeles para compartir.');
+          return;
+        } catch (_) {
+          // Fall through to manual copy prompt
+        }
+      }
+      window.prompt('Copia el enlace para compartir DNISeguro:', shareData.url);
+    });
+  }
 
   // Legal Guide Modal
   dom.btnGuide.addEventListener('click', () => dom.guideModal.showModal());
