@@ -125,6 +125,7 @@
     btnExportPng: document.getElementById('btn-export-png'),
     combineOption: document.getElementById('combine-option'),
     optCombineBoth: document.getElementById('opt-combine-both'),
+    exportStarCta: document.getElementById('export-star-cta'),
 
     toast: document.getElementById('toast'),
   };
@@ -1486,6 +1487,7 @@
           return;
         }
         triggerDownload(blob, buildExportFilename(format));
+        dom.exportStarCta.hidden = false;
         showToast(`Descargado en ${format.toUpperCase()} sin metadatos EXIF.`);
       },
       mime,
@@ -1606,6 +1608,7 @@
     const rendered = renderExportCanvases();
     const pdfBlob = buildProtectedPdfBlob(rendered);
     triggerDownload(pdfBlob, buildExportFilename('pdf'));
+    dom.exportStarCta.hidden = false;
     showToast('PDF protegido (A4) descargado sin metadatos EXIF.');
   }
 
